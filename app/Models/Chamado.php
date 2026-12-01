@@ -69,8 +69,8 @@ class Chamado{
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindParam(':status', $status, PDO::PARAM_STR);
         $stmt->execute();
-        $resultado = $stmt->fetch();
-        
+        $resultado = $stmt->fetchAll();
+
         return $resultado ?: null;
     }
 }

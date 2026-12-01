@@ -63,5 +63,15 @@ class Chamado{
         $stmt->bindParam(':id', $id, PDO::PARAM_INT);
         return $stmt->execute();
     }
+
+    public function listarPorStatus(string $status): array{
+        $sql = "SELECT * FROM chamados WHERE status = :status";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindParam(':status', $status, PDO::PARAM_STR);
+        $stmt->execute();
+        $resultado = $stmt->fetch();
+        
+        return $resultado ?: null;
+    }
 }
 ?>

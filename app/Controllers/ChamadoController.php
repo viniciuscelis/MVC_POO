@@ -22,5 +22,13 @@ class ChamadoController{
         header('Content-Type: application;json; charset=utf-8');
         echo json_encode($lista, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
     }
+
+    public function filtrar(string $status){
+        $chamadoModel = new Chamado();
+        $filtro = $chamadoModel->listarPorStatus($status);
+
+        header('Content-Type: application;json; charset=utf-8');
+        echo json_encode($filtro, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    }
 }
 ?>

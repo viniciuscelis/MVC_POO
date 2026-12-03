@@ -11,8 +11,8 @@ class ChamadoController{
         $chamadoModel = new Chamado();
         $chamados = $chamadoModel->listarTodos();
 
-        $messagem = $_SESSION['flash_message'] ?? null;
-        unset($_SESSION['flash_message']);
+        $mensagem = $_SESSION['flash_mensagem'] ?? null;
+        unset($_SESSION['flash_mensagem']);
 
         require __DIR__ . '/../Views/chamados/listar.php';
     }
@@ -63,19 +63,19 @@ class ChamadoController{
     public function excluir(): void{
         if($_SERVER['REQUEST_METHOD'] !== 'POST'){
             http_response_code(405);
-            exit('Método HTTP não permitidp');
+            exit('Método HTTP não permitido');
         }
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
         if(!$id || $id <= 0){
-            $_SESSION['flash_message'] = 'ID de chamdo inválido';
+            $_SESSION['flash_mensagem'] = 'ID de chamado inválido';
             $this->redirecionar('?url=chamado/index');
         }
         $chamadoModel = new Chamado();
         $chamadoModel->excluir($id);
-        $_SESSION['flash_message'] = "chamado #{$id} removido com sucesso!";
-        $this->redirecionar('?url=Chamado/index');
+        $_SESSION['flash_mensagem'] = "chamado #{$id} removido com sucesso!";
+        $this->redirecionar('?url=chamado/index');
     }
 
     private function validarDadosChamado(string $titulo, string $descricao, string $prioridade): array{
@@ -113,6 +113,42 @@ class ChamadoController{
 
         header('Content-Type: application;json; charset=utf-8');
         echo json_encode($filtro, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    }
+
+    public function atualizar(): void{
+        if($_SERVER['REQUEST_METHOD'] !== 'POST'){
+            http_response_code(405);
+            exit('Método HTTP não permitido');
+        }
+
+        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+        if(!$id || $id <= 0){
+            $_SESSION['flash_mensagem'] = 'ID de chamado inválido';
+            $this->redirecionar('?url=chamado/index');
+        }
+        $chamadoModel = new Chamado();
+        $chamadoModel->atualizar($id,$titulo,$descricao,$prioridade,$status);
+        $_SESSION['flash_mensagem'] = "chamado #{$id} atualizado com sucesso!";
+        $this->redirecionar('?url=chamado/index');
+    }
+
+    public function editar(string $id = '0'): void {
+        $chamadoModel = new Chamado();
+        $chamado = $chamadoModel -> buscarPorId((int) $id);
+         if ($chamado === null) {
+            $_SESSION['flash_mensagem'] = "Chamado #{$id} não 
+            encontrado";
+
+            $erros = $_SESSION['flash_erros'] ?? [];
+            $dadosAntigos = $_SESSION['flash_old'] ?? [];
+
+            unset($_SESSION['flash_erros'], $_SESSION['flash_old']);
+            
+            $this->redirecionar('?url=chamado/index');
+         }
+
+         require __DIR__ . '/../Views/chamados/atualizar.php';
     }
 }
 ?>

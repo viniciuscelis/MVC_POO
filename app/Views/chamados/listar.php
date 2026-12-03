@@ -6,8 +6,8 @@
     <title>Lista de chamados</title>
 </head>
 <body>
-    <?php if($messagem): ?>
-        <p style="color: green; font-weihgt:bold;"> <?= htmlspecialchars($mensagem) ?>
+    <?php if($mensagem): ?>
+        <p style="color: green; font-weight:bold;"> <?= htmlspecialchars($mensagem) ?>
         </p>
     <?php endif; ?>
     <a href="?url=chamado/criar">Novo Chamado</a>

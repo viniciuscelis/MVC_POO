@@ -7,7 +7,7 @@
 </head>
 <body>
     <?php if(!empty($erros)): ?>
-        <ul slot="color: red;">
+        <ul style="color: red;">
             <?php foreach($erros as $erro): ?>
                 <li><?= htmlspecialchars($erro) ?></li>
                 <?php endforeach; ?>

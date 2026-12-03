@@ -6,16 +6,16 @@ namespace App\Models;
 use Config\Database;
 use PDO;
 
-class Tecnico{
-    private PDO $pdo;
+class Tecnico extends BaseModel{
 
-    public function __construct(){
-        $this->pdo = Database::getConexao();
-    }
+    protected string $tabela = 'tecnicos';
 
-    public function listarAtivos(): array{
-        $sql = "SELECT * FROM tecnicos WHERE ativo = true";
-        $stmt = $this->pdo->query($sql);
+    public function listarAtivos(string $ativo): array{
+        $sql = "SELECT * FROM tecnicos WHERE ativo = :ativo ORDER BY id ASC";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->bindParam(':ativo', $ativo, PDO::PARAM_STR);
+        $stmt->execute();
+
         return $stmt->fetchAll();
     }
 
@@ -25,7 +25,7 @@ class Tecnico{
         $stmt->bindParam(':nome', $nome, PDO::PARAM_STR);
         $stmt->bindParam(':especialidade', $especialidade, PDO::PARAM_STR);
 
-        return $stmt->execute($sql);
+        return $stmt->execute();
     }
 }
 ?>

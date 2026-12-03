@@ -26,16 +26,16 @@ class TecnicoController{
         echo "<h2>Detalhes do técnico #{$idSeguro}</h2>";
     }
 
-        public function exibir(): void{
-        $chamadoModel = new Tecnico();
-        $lista = $chamadoModel->listarAtivos();
+        public function exibir(string $ativo = '0'): void{
+        $tecnicoModel = new Tecnico();
+        $lista = $tecnicoModel->listarAtivos($ativo);
 
-        header('Content-Type: application;json; charset=utf-8');
+        header('Content-Type: application/json; charset=utf-8');
         echo json_encode($lista, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
     }
 
-    private function criar(): void{
-        echo "Novo tecnico";
-    }
+        public function criar(): void{
+            echo "Novo tecnico";
+        }
 }
 ?>

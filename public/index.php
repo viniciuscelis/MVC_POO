@@ -1,14 +1,14 @@
 <?php 
 declare(strict_types=1);
 
-$autoloadPath = __DIR__ . '/../vendor/autoload.php';
+$autoLoadPath = __DIR__ . '/../vendor/autoload.php';
 
-if(!file_exists($autoloadPath)){
+if (!file_exists($autoLoadPath)) {
     http_response_code(500);
     exit('Erro: execute "composer dump-autoload" para gerar o autoload.php');
 }
 
-require_once $autoloadPath;
+require_once $autoLoadPath;
 
 // Priorizar $_GET url senão, vamos pegar o URI
 if(isset($_GET['url'])){
@@ -23,7 +23,7 @@ if(isset($_GET['url'])){
 
 $segmentos = explode('/', trim($url, '/'));
 
-$controllerNome = ucfirst($segmentos[0]) . 'controller';
+$controllerNome = ucfirst($segmentos[0]) . 'Controller';
 
 $metodo = $segmentos[1] ?? 'index';
 
@@ -31,7 +31,8 @@ $parametros = array_splice($segmentos, 2);
 
 $caminhoArquivo = "App\\Controllers\\{$controllerNome}";
 
-   if(class_exists($caminhoArquivo)){
+
+    if(class_exists($caminhoArquivo)){
         $controller = new $caminhoArquivo();
         if(method_exists($controller, $metodo)){
             call_user_func_array([$controller, $metodo], $parametros);
@@ -43,4 +44,5 @@ $caminhoArquivo = "App\\Controllers\\{$controllerNome}";
         http_response_code(500);
         echo "<h1>Erro 500</h1><p>Classe {$controllerNome} mal configurada</p>";
     }
+
 ?>

@@ -19,7 +19,7 @@ class ChamadoController{
         $chamadoModel = new chamado();
         $lista = $chamadoModel->listarTodos();
 
-        header('Content-Type: application;json; charset=utf-8');
+        header('Content-Type: application/json; charset=utf-8');
         echo json_encode($lista, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
     }
 

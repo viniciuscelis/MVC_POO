@@ -6,27 +6,16 @@ namespace App\Models;
 use Config\Database;
 use PDO;
 
-class Chamado{
-    private PDO $pdo;
-
-    public function __construct()
-    {
-        $this->pdo = Database::getConexao();
-    }
+class Chamado extends BaseModel{
+    protected string $tabela = 'chamados';
 
     public function listarTodos(): array{
-        $sql = "SELECT * FROM chamados ORDER BY id DESC";
+        $sql = "SELECT c.id, c.titulo, c.descricao, c.status, c.criado_em, t.nome
+        FROM chamados AS c
+        LEFT JOIN tecnicos t ON c.tecnico_id = t.id
+        ORDER BY c.id DESC";
         $stmt = $this->pdo->query($sql);
         return $stmt->fetchAll();
-    }
-
-    public function buscarPorID(int $id): ?array{
-        $sql = "SELECT * FROM chamados WHERE id = :id";
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
-        $stmt->execute();
-        $resultado = $stmt->fetch();
-        return $resultado ?: null;
     }
 
     public function criar(string $titulo, string $descricao, string $prioridade = 'Media'): bool{
@@ -57,12 +46,7 @@ class Chamado{
         return $stmt->execute();
     }
 
-    public function excluir(int $id): bool{
-        $sql = "DELETE FROM chamados WHERE id = :id";
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
-        return $stmt->execute();
-    }
+
 
     public function listarPorStatus(string $status): array{
         $sql = "SELECT * FROM chamados WHERE status = :status";

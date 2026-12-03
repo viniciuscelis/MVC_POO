@@ -6,22 +6,106 @@ namespace App\Controllers;
 use App\Models\Chamado;
 
 class ChamadoController{
+
     public function index(): void{
-        echo "<h2>LogiTech Sistemas - Listagem de Chamados</h2>";
-        echo "<p>Rota padrão acionada com sucesso via Controller</p>";
+        $chamadoModel = new Chamado();
+        $chamados = $chamadoModel->listarTodos();
+
+        $messagem = $_SESSION['flash_message'] ?? null;
+        unset($_SESSION['flash_message']);
+
+        require __DIR__ . '/../Views/chamados/listar.php';
     }
 
     public function criar(): void{
-        echo "<h2>LogiTech Sistemas - Formulário de Novo Chamado</h2>";
+        $erros = $_SESSION['flash_erros']??[];
+        $dadosAntigos = $_SESSION['flash_old'] ?? [];
+        unset($_SESSION['flash_erros'], $_SESSION['flash_old']);
+
+        require __DIR__ . '/../Views/chamados/criar.php';
     }
 
-    public function exibir(): void{
-        $chamadoModel = new chamado();
-        $lista = $chamadoModel->listarTodos();
+    public function salvar(): void{
+        if($_SERVER['REQUEST_METHOD'] !== 'POST'){
+            http_response_code(405);
+            exit('Método HTTP não permitido.');
+        }
 
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode($lista, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        // Limpa os dados (sanitização)
+        $titulo = trim((string) ([$_POST['titulo'] ?? '']));
+        $descricao = trim((string) ([$_POST['descricao'] ?? '']));
+        $prioridade = trim((string) ([$_POST['prioridade'] ?? 'Média']));
+
+        // Validação das regras de negócio
+        $erros = $this->validarDadosChamado($titulo, $descricao, $prioridade);
+        if(!empty($erros)){
+            $_SESSION['flash_erros'] = $erros;
+            $_SESSION['flash_old'] = [
+                'titulo' => $titulo,
+                'descricao' => $descricao,
+                'prioridade' => $prioridade
+            ];
+            $this->redirecionar('?url=chamado/criar');
+        }
+
+        $chamadoModel = new Chamado();        
+        $sucesso = $chamadoModel->criar($titulo, $descricao, $prioridade);
+
+        if($sucesso){
+            $_SESSION['flash_mensagem'] = 'Chamado técnico aberto com sucesso!';
+        } else{
+            $_SESSION['flash_mensagem'] = 'Erro interno ao registrar chamdo';
+        }
+        // Padrão PRG: Redireciona para listagem
+        $this->redirecionar('?url=chamado/index');
     }
+
+    public function excluir(): void{
+        if($_SERVER['REQUEST_METHOD'] !== 'POST'){
+            http_response_code(405);
+            exit('Método HTTP não permitidp');
+        }
+
+        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+        if(!$id || $id <= 0){
+            $_SESSION['flash_message'] = 'ID de chamdo inválido';
+            $this->redirecionar('?url=chamado/index');
+        }
+        $chamadoModel = new Chamado();
+        $chamadoModel->excluir($id);
+        $_SESSION['flash_message'] = "chamado #{$id} removido com sucesso!";
+        $this->redirecionar('?url=Chamado/index');
+    }
+
+    private function validarDadosChamado(string $titulo, string $descricao, string $prioridade): array{
+        $erros = [];
+        $prioridadesPermitidas = ['Baixa', 'Media', 'Alta'];
+        if(mb_strlen($titulo) < 5 || mb_strlen($titulo) > 255){
+            $erros[] = 'O título deve conter entre 5 e 255 caracteres';
+        }
+        if(mb_strlen($descricao)){
+            $erros[] = 'A descrição deve ser mais detalhada';
+        }
+        if(in_array($prioridade, $prioridadesPermitidas, true)){
+            $erros[] = 'A prioridade selecionada é inválida';
+        }
+
+        return $erros;
+    }
+
+    private function redirecionar(string $destino): void{
+        header("Location: {$destino}");
+        exit;
+    }
+
+    public function listar(): void{
+    $chamadoModel = new Chamado();
+    $lista = $chamadoModel->listarTodos();
+
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($lista, JSON_PRETTY_PRINT |JSON_UNESCAPED_UNICODE);
+}
 
     public function filtrar(string $status){
         $chamadoModel = new Chamado();

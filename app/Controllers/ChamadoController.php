@@ -141,50 +141,80 @@ class ChamadoController extends BaseController{
         }
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
-        $prioridade = trim((string) ([$_POST['prioridade'] ?? 'Média']));
 
         if(!$id || $id <= 0){
             $_SESSION['flash_mensagem'] = 'ID de chamado inválido';
             $this->redirecionar('?url=chamado/index');
         }
-        $chamadoModel = new Chamado();
-        $chamadoAtual = $chamadoModel->buscarPorId($id);
-            if($chamadoAtual === null) {
-                $this->redirecionar('?url=chamado/index');
-            }
 
-            if($chamadoAtual['status'] === 'Concluido' && $chamadoAtual['prioridade'] !== $prioridade) {
-                $erros[] = 'Chamados concluídos não podem ter sua prioridade alterada';
-            }
-        $chamadoModel->atualizar($id,$titulo,$descricao,$prioridade,$status);
-        $_SESSION['flash_mensagem'] = "chamado #{$id} atualizado com sucesso!";
+        $titulo = trim((string) ($_POST['titulo'] ?? ''));
+        $descricao = trim((string) ($_POST['descricao'] ?? ''));
+        $prioridade = trim((string) ($_POST['prioridade'] ?? 'Media'));
+        $status = trim((string) ($_POST['status'] ?? 'Aberto'));
+
+        $chamadoModel = new Chamado();
+        $chamadoAtual = $chamadoModel->buscarPorID($id);
+        if($chamadoAtual === null) {
+            $_SESSION['flash_mensagem'] = "Chamado #{$id} não encontrado";
+            $this->redirecionar('?url=chamado/index');
+        }
+
+        $erros = [];
+        if(mb_strlen($titulo) < 5 || mb_strlen($titulo) > 120) {
+            $erros[] = 'O título deve conter entre 5 e 120 caracteres';
+        }
+        if(mb_strlen($descricao) < 5) {
+            $erros[] = 'A descrição deve ser mais detalhada';
+        }
+        if(!in_array($prioridade, ['Baixa', 'Media', 'Alta'], true)) {
+            $erros[] = 'A prioridade selecionada é inválida';
+        }
+        if(!in_array($status, ['Aberto', 'Em Andamento', 'Concluido'], true)) {
+            $erros[] = 'O status selecionado é inválido';
+        }
+        if($chamadoAtual['status'] === 'Concluido' && ($chamadoAtual['prioridade'] ?? '') !== $prioridade) {
+            $erros[] = 'Chamados concluídos não podem ter sua prioridade alterada';
+        }
+
+        if(!empty($erros)) {
+            $_SESSION['flash_erros'] = $erros;
+            $_SESSION['flash_old'] = [
+                'titulo' => $titulo,
+                'descricao' => $descricao,
+                'prioridade' => $prioridade,
+                'status' => $status,
+            ];
+            $this->redirecionar("?url=chamado/editar/{$id}");
+        }
+
+        $chamadoModel->atualizar($id, $titulo, $descricao, $prioridade, $status);
+        $_SESSION['flash_mensagem'] = "Chamado #{$id} atualizado com sucesso!";
         $this->redirecionar('?url=chamado/index');
     }
 
     public function editar(string $id = '0'): void {
-        $chamadoModel = new Chamado();
-        $chamadoAtual = $chamadoModel->buscarPorId($id);
-        if($chamadoAtual === null || $chamadoAtual['status'] === 'Concluido') {
-            $_SESSION['flash_mensagem'] = 'Não é possivel editar um chamado inexistente ou com status concluido';
+        $idInt = (int) $id;
+        if ($idInt <= 0) {
+            $_SESSION['flash_mensagem'] = 'ID de chamado inválido';
             $this->redirecionar('?url=chamado/index');
         }
-        $chamado = $chamadoModel -> buscarPorId((int) $id);
+
+        $chamadoModel = new Chamado();
+        $chamado = $chamadoModel->buscarPorID($idInt);
+
+        if ($chamado === null) {
+            $_SESSION['flash_mensagem'] = "Chamado #{$idInt} não encontrado";
+            $this->redirecionar('?url=chamado/index');
+        }
 
         $erros = $_SESSION['flash_erros'] ?? [];
         $dadosAntigos = $_SESSION['flash_old'] ?? $chamado;
-
         unset($_SESSION['flash_erros'], $_SESSION['flash_old']);
 
-        if ($chamado === null) {
-            $_SESSION['flash_mensagem'] = "Chamado #{$id} não 
-            encontrado";
-            
-            $this->redirecionar('?url=chamado/index');
-         }
-
-        $this->render('chamados/atualizar', [
+        $this->render('chamados/editar', [
             'chamado' => $chamado,
             'erros' => $erros,
+            'dadosAntigos' => $dadosAntigos,
         ]);
     }
 }

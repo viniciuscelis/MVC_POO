@@ -73,6 +73,11 @@ class ChamadoController{
             $this->redirecionar('?url=chamado/index');
         }
         $chamadoModel = new Chamado();
+        $chamadoAtual = $chamadoModel->buscarPorId($id);
+        if($chamadoAtual === null || $chamadoAtual['status'] === 'Concluido') {
+            $_SESSION['flash_mensagem'] = 'Não é possivel excluir um chamado inexistente ou com status concluido';
+            $this->redirecionar('?url=chamado/index');
+        }
         $chamadoModel->excluir($id);
         $_SESSION['flash_mensagem'] = "chamado #{$id} removido com sucesso!";
         $this->redirecionar('?url=chamado/index');
@@ -122,12 +127,21 @@ class ChamadoController{
         }
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+        $prioridade = trim((string) ([$_POST['prioridade'] ?? 'Média']));
 
         if(!$id || $id <= 0){
             $_SESSION['flash_mensagem'] = 'ID de chamado inválido';
             $this->redirecionar('?url=chamado/index');
         }
         $chamadoModel = new Chamado();
+        $chamadoAtual = $chamadoModel->buscarPorId($id);
+            if($chamadoAtual === null) {
+                $this->redirecionar('?url=chamado/index');
+            }
+
+            if($chamadoAtual['status'] === 'Concluido' && $chamadoAtual['prioridade'] !== $prioridade) {
+                $erros[] = 'Chamados concluídos não podem ter sua prioridade alterada';
+            }
         $chamadoModel->atualizar($id,$titulo,$descricao,$prioridade,$status);
         $_SESSION['flash_mensagem'] = "chamado #{$id} atualizado com sucesso!";
         $this->redirecionar('?url=chamado/index');
@@ -135,6 +149,11 @@ class ChamadoController{
 
     public function editar(string $id = '0'): void {
         $chamadoModel = new Chamado();
+        $chamadoAtual = $chamadoModel->buscarPorId($id);
+        if($chamadoAtual === null || $chamadoAtual['status'] === 'Concluido') {
+            $_SESSION['flash_mensagem'] = 'Não é possivel excluir um chamado inexistente ou com status concluido';
+            $this->redirecionar('?url=chamado/index');
+        }
         $chamado = $chamadoModel -> buscarPorId((int) $id);
          if ($chamado === null) {
             $_SESSION['flash_mensagem'] = "Chamado #{$id} não 

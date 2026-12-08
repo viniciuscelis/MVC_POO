@@ -49,13 +49,12 @@ class Chamado extends BaseModel{
 
 
     public function listarPorStatus(string $status): array{
-        $sql = "SELECT * FROM chamados WHERE status = :status";
+        $sql = "SELECT * FROM chamados WHERE status = :status ORDER BY id DESC";
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindParam(':status', $status, PDO::PARAM_STR);
         $stmt->execute();
-        $resultado = $stmt->fetchAll();
 
-        return $resultado ?: null;
+        return $stmt->fetchAll();
     }
 }
 ?>

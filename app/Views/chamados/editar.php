@@ -17,13 +17,7 @@ $statusOpcoes = ['Aberto', 'Em Andamento', 'Concluido'];
 <body>
     <h2>Editar Chamado #<?= (int) $chamado['id'] ?></h2>
 
-    <?php if (!empty($erros)): ?>
-        <ul style="color: red;">
-            <?php foreach ($erros as $erro): ?>
-                <li><?= htmlspecialchars((string) $erro, ENT_QUOTES, 'UTF-8') ?></li>
-            <?php endforeach; ?>
-        </ul>
-    <?php endif; ?>
+    <?php require __DIR__ . '/../partials/alertas.php'; ?>
 
     <form action="?url=chamado/atualizar" method="post">
         <input type="hidden" name="id" value="<?= (int) $chamado['id'] ?>">

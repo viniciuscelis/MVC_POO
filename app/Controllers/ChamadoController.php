@@ -7,9 +7,16 @@ use App\Models\Chamado;
 
 class ChamadoController extends BaseController{
 
-    public function index(): void{
+    public function index(string $status = ''): void{
+        $statusFiltro = trim((string) ($_GET['status'] ?? $status));
+        $statusValidos = ['Aberto', 'Em Andamento', 'Concluido'];
+
         $chamadoModel = new Chamado();
-        $chamados = $chamadoModel->listarTodos();
+        if (in_array($statusFiltro, $statusValidos, true)) {
+            $chamados = $chamadoModel->listarPorStatus($statusFiltro);
+        } else {
+            $chamados = $chamadoModel->listarTodos();
+        }
 
         $mensagem = $_SESSION['flash_mensagem'] ?? null;
         unset($_SESSION['flash_mensagem']);

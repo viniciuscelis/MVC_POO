@@ -6,11 +6,17 @@
     <title>Lista de chamados</title>
 </head>
 <body>
-    <?php if($mensagem): ?>
-        <p style="color: green; font-weight:bold;"> <?= htmlspecialchars($mensagem) ?>
-        </p>
-    <?php endif; ?>
+    <?php require __DIR__ . '/../partials/alertas.php'; ?>
+
     <a href="?url=chamado/criar">Novo Chamado</a>
+
+    <form method="get" action="" style="margin: 10px 0;">
+        <input type="hidden" name="url" value="chamado/index">
+        <button type="submit" name="status" value="">Todos</button>
+        <button type="submit" name="status" value="Aberto">Abertos</button>
+        <button type="submit" name="status" value="Em Andamento">Em Andamento</button>
+        <button type="submit" name="status" value="Concluido">Concluídos</button>
+    </form>
     <ul>
         <?php foreach($chamados as $c): ?>
             <li>

@@ -5,7 +5,7 @@ namespace App\Controllers;
 
 use App\Models\Chamado;
 
-class ChamadoController{
+class ChamadoController extends BaseController{
 
     public function index(): void{
         $chamadoModel = new Chamado();
@@ -14,7 +14,10 @@ class ChamadoController{
         $mensagem = $_SESSION['flash_mensagem'] ?? null;
         unset($_SESSION['flash_mensagem']);
 
-        require __DIR__ . '/../Views/chamados/listar.php';
+        $this->render('chamados/listar', [
+            'chamados' => $chamados,
+            'mensagem' => $mensagem,
+        ]);
     }
 
     public function criar(): void{
@@ -22,7 +25,10 @@ class ChamadoController{
         $dadosAntigos = $_SESSION['flash_old'] ?? [];
         unset($_SESSION['flash_erros'], $_SESSION['flash_old']);
 
-        require __DIR__ . '/../Views/chamados/criar.php';
+        $this->render('chamados/criar', [
+            'erros' => $erros,
+            'dadosAntigos' => $dadosAntigos,
+        ]);
     }
 
     public function salvar(): void{
@@ -104,6 +110,14 @@ class ChamadoController{
         exit;
     }
 
+    public function apiListar(): void
+    {
+        $chamadoModel = new Chamado();
+        $chamados = $chamadoModel->listarTodos();
+
+        $this->jsonResponse($chamados, 200);
+    }
+
     public function listar(): void{
     $chamadoModel = new Chamado();
     $lista = $chamadoModel->listarTodos();
@@ -151,23 +165,27 @@ class ChamadoController{
         $chamadoModel = new Chamado();
         $chamadoAtual = $chamadoModel->buscarPorId($id);
         if($chamadoAtual === null || $chamadoAtual['status'] === 'Concluido') {
-            $_SESSION['flash_mensagem'] = 'Não é possivel excluir um chamado inexistente ou com status concluido';
+            $_SESSION['flash_mensagem'] = 'Não é possivel editar um chamado inexistente ou com status concluido';
             $this->redirecionar('?url=chamado/index');
         }
         $chamado = $chamadoModel -> buscarPorId((int) $id);
-         if ($chamado === null) {
+
+        $erros = $_SESSION['flash_erros'] ?? [];
+        $dadosAntigos = $_SESSION['flash_old'] ?? $chamado;
+
+        unset($_SESSION['flash_erros'], $_SESSION['flash_old']);
+
+        if ($chamado === null) {
             $_SESSION['flash_mensagem'] = "Chamado #{$id} não 
             encontrado";
-
-            $erros = $_SESSION['flash_erros'] ?? [];
-            $dadosAntigos = $_SESSION['flash_old'] ?? [];
-
-            unset($_SESSION['flash_erros'], $_SESSION['flash_old']);
             
             $this->redirecionar('?url=chamado/index');
          }
 
-         require __DIR__ . '/../Views/chamados/atualizar.php';
+        $this->render('chamados/atualizar', [
+            'chamado' => $chamado,
+            'erros' => $erros,
+        ]);
     }
 }
 ?>

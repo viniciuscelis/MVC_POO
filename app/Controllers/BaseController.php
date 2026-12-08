@@ -7,6 +7,10 @@ abstract class BaseController
 {
     protected function render(string $view, array $dados = []): void
     {
+        if (!class_exists('View', false)) {
+            class_alias(\App\Core\View::class, 'View');
+        }
+
         $caminho = __DIR__ . "/../Views/{$view}.php";
 
         if (!file_exists($caminho)) {

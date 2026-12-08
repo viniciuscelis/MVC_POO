@@ -15,6 +15,7 @@
         <?php endif; ?>
 
         <form action="?url=chamado/atualizar" method="post">
+            <?= View::csrfField() ?>
 
             <label for="id">ID: </label>
             <input type="hidden" name="id" value="<?= htmlspecialchars($chamado['id'] ?? '') ?>">

@@ -44,6 +44,8 @@ class ChamadoController extends BaseController{
             exit('Método HTTP não permitido.');
         }
 
+        $this->validarCsrf();
+
         // Limpa os dados (sanitização)
         $titulo = trim((string) ([$_POST['titulo'] ?? '']));
         $descricao = trim((string) ([$_POST['descricao'] ?? '']));
@@ -78,6 +80,8 @@ class ChamadoController extends BaseController{
             http_response_code(405);
             exit('Método HTTP não permitido');
         }
+
+        $this->validarCsrf();
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
@@ -117,6 +121,16 @@ class ChamadoController extends BaseController{
         exit;
     }
 
+    private function validarCsrf(): void{
+        $tokenSessao = (string) ($_SESSION['csrf_token'] ?? '');
+        $tokenEnviado = (string) ($_POST['csrf_token'] ?? '');
+
+        if ($tokenSessao === '' || $tokenEnviado === '' || !hash_equals($tokenSessao, $tokenEnviado)) {
+            http_response_code(403);
+            exit('403 Forbidden: Token CSRF inválido.');
+        }
+    }
+
     public function apiListar(): void
     {
         $chamadoModel = new Chamado();
@@ -146,6 +160,8 @@ class ChamadoController extends BaseController{
             http_response_code(405);
             exit('Método HTTP não permitido');
         }
+
+        $this->validarCsrf();
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 

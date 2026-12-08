@@ -9,6 +9,7 @@
     <?php require __DIR__ . '/../partials/alertas.php'; ?>
 
         <form action="?url=chamado/salvar" method="post">
+            <?= View::csrfField() ?>
             <label for="titulo">Titulo: </label> <br>
             <input type="text" name="titulo" id="titulo" value="<?= htmlspecialchars(($dadosAntigos['titulo'] ?? '')) ?>"> <br> <br>
 

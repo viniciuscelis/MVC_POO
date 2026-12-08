@@ -26,6 +26,7 @@
                 <a href="?url=chamado/editar/<?= (int) $c['id'] ?>">Editar</a>
 
                 <form action="?url=chamado/excluir" method="post" style="display:inline;">
+                    <?= View::csrfField() ?>
                     <input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
                     <button type="submit">Excluir</button>
                 </form>

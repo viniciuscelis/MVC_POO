@@ -20,6 +20,7 @@ $statusOpcoes = ['Aberto', 'Em Andamento', 'Concluido'];
     <?php require __DIR__ . '/../partials/alertas.php'; ?>
 
     <form action="?url=chamado/atualizar" method="post">
+        <?= View::csrfField() ?>
         <input type="hidden" name="id" value="<?= (int) $chamado['id'] ?>">
 
         <label for="titulo">Título: </label><br>
